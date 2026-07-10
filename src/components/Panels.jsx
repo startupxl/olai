@@ -364,7 +364,7 @@ export function GdprPanel({ open, onClose, notes, toast }) {
   }
 
   function exportHtml() {
-    const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Olai Notes Export</title>
+    const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Olai Export</title>
 <style>body{font-family:system-ui;max-width:720px;margin:40px auto;padding:0 24px;line-height:1.65;font-size:15px;}
 h1{font-size:26px;font-weight:600;margin-bottom:4px;}h2{font-size:20px;margin-top:28px;}
 code{background:#f0f0ee;padding:1px 5px;border-radius:3px;}hr{border:none;border-top:1px solid #ddd;margin:40px 0;}</style>
@@ -476,7 +476,7 @@ export function OnboardingPanel({ open, onClose, toast }) {
       <div className="ob-body">
         <div className="ob-welcome">
           <div style={{ fontSize: 36, marginBottom: 10 }}>✦</div>
-          <div className="ob-title">Welcome to Olai Notes</div>
+          <div className="ob-title">Welcome to Olai</div>
           <div className="ob-sub">Complete these steps to discover the core features.</div>
         </div>
         <div className="ob-progress"><div className="ob-prog-fill" style={{ width: `${pct}%` }} /></div>
@@ -602,7 +602,7 @@ export function AuthScreen({ onAuth }) {
     <div className="auth-root">
       <div className="auth-left">
         <div>
-          <div className="auth-wordmark">Olai Notes</div>
+          <div className="auth-wordmark">Olai</div>
           <div className="auth-tagline">Capture what matters.</div>
         </div>
         <div className="auth-timeline">
@@ -613,7 +613,7 @@ export function AuthScreen({ onAuth }) {
             </div>
           ))}
         </div>
-        <div className="auth-footer-text">© {new Date().getFullYear()} Olai Notes · <a href="/privacy" style={{ color: 'inherit' }}>Privacy</a> · <a href="/terms" style={{ color: 'inherit' }}>Terms</a></div>
+        <div className="auth-footer-text">© {new Date().getFullYear()} Olai · <a href="/privacy" style={{ color: 'inherit' }}>Privacy</a> · <a href="/terms" style={{ color: 'inherit' }}>Terms</a></div>
       </div>
 
       <div className="auth-right">
@@ -621,7 +621,7 @@ export function AuthScreen({ onAuth }) {
         {screen === 'signin' && (
           <div className="auth-form">
             <div className="auth-form-title">Welcome back</div>
-            <div className="auth-form-sub">Sign in to your Olai Notes account</div>
+            <div className="auth-form-sub">Sign in to your Olai account</div>
             <button className="btn-oauth" onClick={handleOAuth} disabled={loading}>{googleSvg} Continue with Google</button>
             <div className="auth-divider"><div className="auth-div-line"/><span>or sign in with email</span><div className="auth-div-line"/></div>
             {errors.form && <div className="field-error" style={{ marginBottom: 8 }}>{errors.form}</div>}

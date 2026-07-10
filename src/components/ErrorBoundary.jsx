@@ -23,7 +23,7 @@ export default class ErrorBoundary extends React.Component {
           background: 'var(--bg-primary)', color: 'var(--text-primary)',
           fontFamily: 'var(--font-ui)', gap: 12, padding: 24, textAlign: 'center',
         }}>
-          <img src="/logo.svg" alt="Olai Notes" style={{ width: 40, height: 40, borderRadius: 8, marginBottom: 8 }} />
+          <img src="/logo.svg" alt="Olai" style={{ width: 40, height: 40, borderRadius: 8, marginBottom: 8 }} />
           <div style={{ fontSize: 16, fontWeight: 600 }}>Something went wrong</div>
           <div style={{ fontSize: 13, color: 'var(--text-tertiary)', maxWidth: 360 }}>
             An unexpected error occurred. Your notes are safe — reload the page to continue.

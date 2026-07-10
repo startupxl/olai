@@ -1,5 +1,5 @@
 /**
- * Olai Notes — Production Server
+ * Olai — Production Server
  *
  * Replaces `serve dist` with an Express server that:
  *  1. Serves the static Vite build (dist/)
@@ -275,5 +275,5 @@ app.use((_req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`✓ Olai Notes server running on port ${PORT}`);
+  console.log(`✓ Olai server running on port ${PORT}`);
 });

@@ -18,18 +18,18 @@ export default function TermsPage() {
   return (
     <div style={s.root}>
       <div style={s.inner}>
-        <a href="/" style={s.back}>← Back to Olai Notes</a>
-        <div style={s.logo}>Olai Notes</div>
+        <a href="/" style={s.back}>← Back to Olai</a>
+        <div style={s.logo}>Olai</div>
         <h1 style={s.h1}>Terms of Service</h1>
         <p style={s.date}>Last updated: 29 June 2026</p>
 
-        <p style={s.p}>These Terms of Service ("Terms") govern your use of Olai Notes, operated by Olai Notes Ltd. By creating an account or using the service, you agree to these Terms.</p>
+        <p style={s.p}>These Terms of Service ("Terms") govern your use of Olai, operated by Olai Ltd. By creating an account or using the service, you agree to these Terms.</p>
 
         <h2 style={s.h2}>1. Acceptance</h2>
-        <p style={s.p}>By accessing or using Olai Notes, you confirm that you are at least 16 years old and have the legal capacity to enter into this agreement. If you are using the service on behalf of an organisation, you represent that you have authority to bind that organisation.</p>
+        <p style={s.p}>By accessing or using Olai, you confirm that you are at least 16 years old and have the legal capacity to enter into this agreement. If you are using the service on behalf of an organisation, you represent that you have authority to bind that organisation.</p>
 
         <h2 style={s.h2}>2. Description of service</h2>
-        <p style={s.p}>Olai Notes provides a web and mobile note-taking application with features including wikilinks, a knowledge graph, spaces, tags, and Firebase-powered sync. We reserve the right to modify or discontinue features at any time.</p>
+        <p style={s.p}>Olai provides a web and mobile note-taking application with features including wikilinks, a knowledge graph, spaces, tags, and Firebase-powered sync. We reserve the right to modify or discontinue features at any time.</p>
 
         <h2 style={s.h2}>3. Your account</h2>
         <ul style={s.ul}>
@@ -50,10 +50,10 @@ export default function TermsPage() {
         </ul>
 
         <h2 style={s.h2}>5. Your content</h2>
-        <p style={s.p}>You retain ownership of all notes and content you create. By using Olai Notes, you grant us a limited, non-exclusive licence to store and transmit your content solely to provide the service. We do not claim ownership of your notes.</p>
+        <p style={s.p}>You retain ownership of all notes and content you create. By using Olai, you grant us a limited, non-exclusive licence to store and transmit your content solely to provide the service. We do not claim ownership of your notes.</p>
 
         <h2 style={s.h2}>6. Free and paid plans</h2>
-        <p style={s.p}>Olai Notes offers a free tier and paid plans. Paid plan pricing and features are described on the pricing page. We may change pricing with 30 days' notice. Refunds are provided in accordance with applicable consumer law.</p>
+        <p style={s.p}>Olai offers a free tier and paid plans. Paid plan pricing and features are described on the pricing page. We may change pricing with 30 days' notice. Refunds are provided in accordance with applicable consumer law.</p>
 
         <h2 style={s.h2}>7. Termination</h2>
         <p style={s.p}>You may delete your account at any time via the Privacy &amp; data settings. We may suspend or terminate accounts that violate these Terms, with or without notice. Upon termination, your data will be deleted within 30 days.</p>
@@ -62,7 +62,7 @@ export default function TermsPage() {
         <p style={s.p}>The service is provided "as is" and "as available" without warranties of any kind, express or implied. We do not warrant that the service will be uninterrupted, error-free, or free of viruses.</p>
 
         <h2 style={s.h2}>9. Limitation of liability</h2>
-        <p style={s.p}>To the maximum extent permitted by law, Olai Notes shall not be liable for any indirect, incidental, special, consequential, or punitive damages, including loss of data, arising from your use of the service. Our total liability to you shall not exceed the amount you paid us in the 12 months preceding the claim.</p>
+        <p style={s.p}>To the maximum extent permitted by law, Olai shall not be liable for any indirect, incidental, special, consequential, or punitive damages, including loss of data, arising from your use of the service. Our total liability to you shall not exceed the amount you paid us in the 12 months preceding the claim.</p>
 
         <h2 style={s.h2}>10. Governing law</h2>
         <p style={s.p}>These Terms are governed by the laws of England and Wales. Any disputes shall be subject to the exclusive jurisdiction of the courts of England and Wales.</p>
@@ -74,7 +74,7 @@ export default function TermsPage() {
         <p style={s.p}>Questions about these Terms? Email <a href="mailto:help@olainotes.com" style={{ color: 'var(--accent)' }}>help@olainotes.com</a>.</p>
 
         <hr style={s.hr} />
-        <p style={s.footer}>© {new Date().getFullYear()} Olai Notes · <a href="/privacy" style={{ color: 'inherit' }}>Privacy Policy</a></p>
+        <p style={s.footer}>© {new Date().getFullYear()} Olai · <a href="/privacy" style={{ color: 'inherit' }}>Privacy Policy</a></p>
       </div>
     </div>
   );
