@@ -5,12 +5,16 @@ const PAYPAL_CLIENT_ID   = import.meta.env.VITE_PAYPAL_CLIENT_ID       || 'AW7e4
 const PLAN_ID_MONTHLY    = import.meta.env.VITE_PAYPAL_PLAN_ID_MONTHLY  || 'P-3M279991U13357141NJBENDA';
 const PLAN_ID_ANNUAL     = import.meta.env.VITE_PAYPAL_PLAN_ID_ANNUAL   || 'P-2MY17037UE460483RNJBENDI';
 
-const PRO_FEATURES = [
-  { icon: '🚫', text: 'No ads — clean, distraction-free writing' },
-  { icon: '📝', text: 'Unlimited notes & spaces' },
-  { icon: '🔗', text: 'Wikilinks & knowledge graph' },
+const PRO_FEATURES_NOW = [
   { icon: '⚡', text: 'Priority sync across web & mobile' },
   { icon: '🆕', text: 'Early access to new features' },
+  { icon: '💛', text: 'Support independent, ad-free software' },
+];
+
+const PRO_FEATURES_SOON = [
+  { icon: '✨', text: 'AI-powered summaries & semantic search' },
+  { icon: '👥', text: 'Real-time collaboration' },
+  { icon: '🔐', text: 'End-to-end encryption' },
 ];
 
 const FREE_FEATURES = [
@@ -19,6 +23,13 @@ const FREE_FEATURES = [
   'Spaces, tags & search',
   'Cross-device sync',
 ];
+
+const comingSoonPill = {
+  fontSize: 9, fontWeight: 700, color: 'var(--text-tertiary)',
+  background: 'var(--bg-secondary)', border: '1px solid var(--border)',
+  borderRadius: 10, padding: '1px 6px', whiteSpace: 'nowrap',
+  textTransform: 'uppercase', letterSpacing: '0.04em',
+};
 
 function loadPayPalSDK(clientId, onLoad) {
   const existing = document.getElementById('paypal-sdk');
@@ -107,7 +118,7 @@ export default function SubscriptionPanel({ open, onClose, user, currentPlan, to
             <div style={{ textAlign: 'center', padding: '32px 0' }}>
               <div style={{ fontSize: 44, marginBottom: 12 }}>⭐</div>
               <div style={{ fontSize: 16, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 8 }}>You're on Olai Pro</div>
-              <div style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>Enjoying ad-free notes and all Pro features.<br />Thank you for supporting independent software.</div>
+              <div style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>You've got priority sync and early access — and you'll be first in line as AI search, collaboration, and encryption roll out.<br />Thank you for supporting independent software.</div>
             </div>
           ) : (
             <>
@@ -145,9 +156,6 @@ export default function SubscriptionPanel({ open, onClose, user, currentPlan, to
                       <span style={{ color: 'var(--text-tertiary)', flexShrink: 0 }}>✓</span> {f}
                     </div>
                   ))}
-                  <div style={{ fontSize: 12, color: 'var(--text-tertiary)', marginTop: 10, display: 'flex', gap: 7 }}>
-                    <span style={{ flexShrink: 0 }}>✕</span> Includes ads
-                  </div>
                 </div>
 
                 {/* Pro */}
@@ -173,9 +181,16 @@ export default function SubscriptionPanel({ open, onClose, user, currentPlan, to
                       </>
                     )}
                   </div>
-                  {PRO_FEATURES.map(f => (
+                  {PRO_FEATURES_NOW.map(f => (
                     <div key={f.text} style={{ fontSize: 12, color: 'var(--text-primary)', display: 'flex', gap: 7, marginBottom: 7, alignItems: 'flex-start' }}>
                       <span style={{ flexShrink: 0 }}>{f.icon}</span> {f.text}
+                    </div>
+                  ))}
+                  <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-tertiary)', margin: '12px 0 6px' }}>Coming to Pro</div>
+                  {PRO_FEATURES_SOON.map(f => (
+                    <div key={f.text} style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'flex', gap: 7, marginBottom: 7, alignItems: 'flex-start', justifyContent: 'space-between' }}>
+                      <span style={{ display: 'flex', gap: 7, alignItems: 'flex-start' }}><span style={{ flexShrink: 0 }}>{f.icon}</span> {f.text}</span>
+                      <span style={comingSoonPill}>Soon</span>
                     </div>
                   ))}
                 </div>
