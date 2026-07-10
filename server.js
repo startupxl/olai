@@ -138,21 +138,21 @@ app.use((_req, res, next) => {
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), interest-cohort=()');
 
   // Content Security Policy
-  // Allowlists: PayPal, AdSense/Google, Firebase, Google Fonts, self
+  // Allowlists: PayPal, Google Analytics (GA4), Firebase, Google Fonts, self
   const csp = [
     "default-src 'self'",
-    // Scripts: self, PayPal SDK, AdSense, Firebase, Google APIs
-    "script-src 'self' 'unsafe-inline' https://www.paypal.com https://www.paypalobjects.com https://pagead2.googlesyndication.com https://www.googletagservices.com https://apis.google.com https://www.gstatic.com",
+    // Scripts: self, PayPal SDK, Google Analytics (GA4), Firebase, Google APIs
+    "script-src 'self' 'unsafe-inline' https://www.paypal.com https://www.paypalobjects.com https://www.googletagmanager.com https://apis.google.com https://www.gstatic.com",
     // Styles: self + Google Fonts
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net",
     // Fonts: self + Google Fonts
     "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net",
-    // Images: self + data URIs + PayPal + Google + AdSense CDNs
-    "img-src 'self' data: blob: https://*.paypal.com https://*.paypalobjects.com https://*.google.com https://*.gstatic.com https://*.googlesyndication.com",
-    // Fetch/XHR: self + Firebase + PayPal API + Google APIs
-    "connect-src 'self' https://*.firebaseio.com https://*.googleapis.com wss://*.firebaseio.com https://api-m.paypal.com https://www.paypal.com https://pagead2.googlesyndication.com",
+    // Images: self + data URIs + PayPal + Google + GA4 pixel
+    "img-src 'self' data: blob: https://*.paypal.com https://*.paypalobjects.com https://*.google.com https://*.gstatic.com https://*.google-analytics.com",
+    // Fetch/XHR: self + Firebase + PayPal API + Google APIs + GA4 collection endpoints
+    "connect-src 'self' https://*.firebaseio.com https://*.googleapis.com wss://*.firebaseio.com https://api-m.paypal.com https://www.paypal.com https://www.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.googletagmanager.com",
     // Frames: PayPal checkout
-    "frame-src https://www.paypal.com https://www.sandbox.paypal.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com",
+    "frame-src https://www.paypal.com https://www.sandbox.paypal.com",
     // Workers (Firestore uses a service worker)
     "worker-src 'self' blob:",
     "object-src 'none'",
