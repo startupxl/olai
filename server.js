@@ -1,108 +1,28 @@
 /**
- * Olai Notes — Production Server
+ * Olai Notes: production server
  *
- * Replaces `serve dist` with an Express server that:
- *  1. Serves the static Vite build (dist/)
- *  2. Handles PayPal subscription webhooks at POST /api/webhooks/paypal
+ * Serves the Vite build (dist/) and keeps users' plans in step with PayPal:
+ *   POST /api/subscription/confirm  the browser, right after a purchase
+ *   POST /api/webhooks/paypal       PayPal, on every later change
+ *   GET  /api/health                shows whether payments are set up
  *
- * Required environment variables:
- *   PORT                        — defaults to 3000
- *   FIREBASE_SERVICE_ACCOUNT    — JSON string of the Firebase service account key
- *   PAYPAL_CLIENT_ID            — PayPal live client ID (server copy, no VITE_ prefix)
- *   PAYPAL_CLIENT_SECRET        — PayPal live client secret
- *   PAYPAL_WEBHOOK_ID           — Webhook ID from PayPal dashboard (see README)
+ * Environment variables: see .env.example. Without them the site still works, but nobody can
+ * become Pro.
  */
 
 import express    from 'express';
 import path       from 'path';
 import { fileURLToPath } from 'url';
-import https      from 'https';
-import admin      from 'firebase-admin';
-
-// Simple in-memory rate limiter (resets on server restart)
-function createRateLimiter({ windowMs, max }) {
-  const hits = new Map();
-  return (req, res, next) => {
-    const key = req.ip || 'unknown';
-    const now = Date.now();
-    const entry = hits.get(key) || { count: 0, start: now };
-    if (now - entry.start > windowMs) { entry.count = 0; entry.start = now; }
-    entry.count++;
-    hits.set(key, entry);
-    if (entry.count > max) return res.status(429).json({ error: 'Too many requests' });
-    next();
-  };
-}
-const webhookLimiter        = createRateLimiter({ windowMs: 60_000, max: 30 });
-const verifySubscriptionLimiter = createRateLimiter({ windowMs: 60_000, max: 10 });
+import { initializeApp, cert } from 'firebase-admin/app';
+import { getAuth }      from 'firebase-admin/auth';
+import { getFirestore } from 'firebase-admin/firestore';
+import { createPayPal } from './server/paypal.js';
+import { DEFAULT_PLAN_IDS } from './server/paypalPlans.js';
+import { subscriptionRoutes } from './server/subscriptions.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app       = express();
 const PORT      = process.env.PORT || 3000;
-
-// ── Firebase Admin ────────────────────────────────────────────────────────────
-let db;
-try {
-  const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT || '{}');
-  admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
-  db = admin.firestore();
-  console.log('✓ Firebase Admin connected');
-} catch (err) {
-  console.warn('⚠️  Firebase Admin not configured — webhook Firestore writes disabled:', err.message);
-}
-
-// ── PayPal helpers ────────────────────────────────────────────────────────────
-const PAYPAL_BASE        = 'https://api-m.paypal.com';
-const PAYPAL_CLIENT_ID   = process.env.PAYPAL_CLIENT_ID     || '';
-const PAYPAL_CLIENT_SECRET = process.env.PAYPAL_CLIENT_SECRET || '';
-const PAYPAL_WEBHOOK_ID  = process.env.PAYPAL_WEBHOOK_ID    || '';
-
-async function getPayPalToken() {
-  const creds = Buffer.from(`${PAYPAL_CLIENT_ID}:${PAYPAL_CLIENT_SECRET}`).toString('base64');
-  const res = await fetch(`${PAYPAL_BASE}/v1/oauth2/token`, {
-    method: 'POST',
-    headers: { 'Authorization': `Basic ${creds}`, 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: 'grant_type=client_credentials',
-  });
-  const data = await res.json();
-  return data.access_token;
-}
-
-async function verifyPayPalWebhook(headers, rawBody) {
-  if (!PAYPAL_WEBHOOK_ID || !PAYPAL_CLIENT_ID) return true; // skip in dev
-  const token = await getPayPalToken();
-  const res = await fetch(`${PAYPAL_BASE}/v1/notifications/verify-webhook-signature`, {
-    method: 'POST',
-    headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      auth_algo:         headers['paypal-auth-algo'],
-      cert_url:          headers['paypal-cert-url'],
-      transmission_id:   headers['paypal-transmission-id'],
-      transmission_sig:  headers['paypal-transmission-sig'],
-      transmission_time: headers['paypal-transmission-time'],
-      webhook_id:        PAYPAL_WEBHOOK_ID,
-      webhook_event:     JSON.parse(rawBody),
-    }),
-  });
-  const data = await res.json();
-  return data.verification_status === 'SUCCESS';
-}
-
-// ── Firestore plan helpers ────────────────────────────────────────────────────
-async function getProfileBySubscriptionId(subscriptionId) {
-  if (!db) return null;
-  const snap = await db.collection('profiles')
-    .where('paypalSubscriptionId', '==', subscriptionId)
-    .limit(1)
-    .get();
-  if (snap.empty) return null;
-  return { id: snap.docs[0].id, ...snap.docs[0].data() };
-}
-
-async function updateProfile(userId, patch) {
-  if (!db) return;
-  await db.collection('profiles').doc(userId).set(patch, { merge: true });
-}
 
 // ── CORS — allow the marketing site to call /api/* ───────────────────────────
 app.use('/api', (req, res, next) => {
@@ -151,8 +71,8 @@ app.use((_req, res, next) => {
     "img-src 'self' data: blob: https://*.paypal.com https://*.paypalobjects.com https://*.google.com https://*.gstatic.com https://*.googlesyndication.com",
     // Fetch/XHR: self + Firebase + PayPal API + Google APIs
     "connect-src 'self' https://*.firebaseio.com https://*.googleapis.com wss://*.firebaseio.com https://api-m.paypal.com https://www.paypal.com https://pagead2.googlesyndication.com",
-    // Frames: PayPal checkout
-    "frame-src https://www.paypal.com https://www.sandbox.paypal.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com",
+    // Frames: Firebase sign-in, PayPal checkout, ads
+    "frame-src https://olai-dc635.firebaseapp.com https://www.paypal.com https://www.sandbox.paypal.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com",
     // Workers (Firestore uses a service worker)
     "worker-src 'self' blob:",
     "object-src 'none'",
@@ -165,106 +85,40 @@ app.use((_req, res, next) => {
   next();
 });
 
-// ── Subscription status check ─────────────────────────────────────────────────
+// ── Subscriptions ─────────────────────────────────────────────────────────────
+const { env } = process;
+const missing = ['FIREBASE_SERVICE_ACCOUNT', 'PAYPAL_CLIENT_ID', 'PAYPAL_CLIENT_SECRET', 'PAYPAL_WEBHOOK_ID']
+  .filter(name => !env[name]);
 
-// Called by the client on login when planCancelled:true — if PayPal says the
-// subscription is still ACTIVE, the client restores the plan itself via updatePlan().
-app.use('/api/verify-subscription', express.json({ limit: '4kb' }));
+app.get('/api/health', (_req, res) => res.json({ status: 'ok', payments: missing.length === 0 }));
 
-app.post('/api/verify-subscription', verifySubscriptionLimiter, async (req, res) => {
-  const { subscriptionId } = req.body || {};
-  if (!subscriptionId) return res.status(400).json({ error: 'Missing subscriptionId' });
-  if (!PAYPAL_CLIENT_ID || !PAYPAL_CLIENT_SECRET) {
-    return res.status(503).json({ error: 'PayPal not configured' });
-  }
-  try {
-    const token = await getPayPalToken();
-    const r = await fetch(`${PAYPAL_BASE}/v1/billing/subscriptions/${subscriptionId}`, {
-      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-    });
-    const data = await r.json();
-    const active = data.status === 'ACTIVE';
-    console.log(`Subscription ${subscriptionId} status: ${data.status}`);
-    res.json({ active, status: data.status });
-  } catch (err) {
-    console.error('verify-subscription error:', err.message);
-    res.status(500).json({ error: 'Failed to check subscription' });
-  }
-});
+if (missing.length) {
+  console.warn(`Payments are off. Missing: ${missing.join(', ')}`);
+  app.use('/api', (_req, res) => res.status(503).json({ error: 'Payments are not set up' }));
+} else {
+  initializeApp({ credential: cert(JSON.parse(env.FIREBASE_SERVICE_ACCOUNT)) });
+  const profiles = getFirestore().collection('profiles');
 
-// ── Webhook handler ───────────────────────────────────────────────────────────
-app.use('/api/webhooks/paypal', express.raw({ type: 'application/json', limit: '64kb' }));
-
-app.post('/api/webhooks/paypal', webhookLimiter, async (req, res) => {
-  try {
-    const rawBody = req.body.toString();
-    const event   = JSON.parse(rawBody);
-
-    // Verify signature
-    const valid = await verifyPayPalWebhook(req.headers, rawBody);
-    if (!valid) {
-      console.warn('⚠️  PayPal webhook signature verification failed');
-      return res.status(400).json({ error: 'Invalid signature' });
-    }
-
-    const subscriptionId = event.resource?.id || event.resource?.billing_agreement_id;
-    console.log(`PayPal webhook: ${event.event_type} — subscription: ${subscriptionId}`);
-
-    const profile = subscriptionId ? await getProfileBySubscriptionId(subscriptionId) : null;
-    if (!profile) {
-      // Acknowledge but nothing to update
-      return res.status(200).json({ received: true });
-    }
-
-    switch (event.event_type) {
-      // User cancelled — keep Pro until planExpiresAt, mark as cancelled
-      case 'BILLING.SUBSCRIPTION.CANCELLED':
-        await updateProfile(profile.id, {
-          planCancelled:   true,
-          planCancelledAt: Date.now(),
-          // plan stays 'pro' — app checks planExpiresAt on load
-        });
-        console.log(`✓ Marked subscription cancelled for user ${profile.id}`);
-        break;
-
-      // Subscription fully expired or suspended after failure — revoke Pro
-      case 'BILLING.SUBSCRIPTION.EXPIRED':
-      case 'BILLING.SUBSCRIPTION.SUSPENDED':
-        await updateProfile(profile.id, {
-          plan:            'free',
-          planCancelled:   true,
-          planCancelledAt: Date.now(),
-          planExpiresAt:   Date.now(),
-        });
-        console.log(`✓ Revoked Pro for user ${profile.id} (${event.event_type})`);
-        break;
-
-      // Subscription reactivated
-      case 'BILLING.SUBSCRIPTION.ACTIVATED':
-      case 'BILLING.SUBSCRIPTION.RE-ACTIVATED':
-        await updateProfile(profile.id, {
-          plan:          'pro',
-          planCancelled: false,
-          planCancelledAt: null,
-        });
-        console.log(`✓ Reactivated Pro for user ${profile.id}`);
-        break;
-
-      // Payment failed — optionally notify; PayPal retries per payment_failure_threshold
-      case 'BILLING.SUBSCRIPTION.PAYMENT.FAILED':
-        console.log(`Payment failed for user ${profile.id} — PayPal will retry`);
-        break;
-
-      default:
-        console.log(`Unhandled event type: ${event.event_type}`);
-    }
-
-    res.status(200).json({ received: true });
-  } catch (err) {
-    console.error('Webhook error:', err.message);
-    res.status(500).json({ error: 'Internal error' });
-  }
-});
+  app.use('/api', subscriptionRoutes({
+    paypal: createPayPal({
+      baseUrl:      env.PAYPAL_API_URL || 'https://api-m.paypal.com',
+      clientId:     env.PAYPAL_CLIENT_ID,
+      clientSecret: env.PAYPAL_CLIENT_SECRET,
+      webhookId:    env.PAYPAL_WEBHOOK_ID,
+    }),
+    verifyIdToken: token => getAuth().verifyIdToken(token),
+    planCycles: {
+      [env.VITE_PAYPAL_PLAN_ID_MONTHLY || DEFAULT_PLAN_IDS.monthly]: 'monthly',
+      [env.VITE_PAYPAL_PLAN_ID_ANNUAL  || DEFAULT_PLAN_IDS.annual]:  'annual',
+    },
+    profiles: {
+      get: async uid => (await profiles.doc(uid).get()).data(),
+      findBySubscription: async id =>
+        (await profiles.where('paypalSubscriptionId', '==', id).limit(1).get()).docs[0]?.id,
+      save: (uid, fields) => profiles.doc(uid).set(fields, { merge: true }),
+    },
+  }));
+}
 
 // ── Static SPA serving ────────────────────────────────────────────────────────
 app.use(express.static(path.join(__dirname, 'dist')));

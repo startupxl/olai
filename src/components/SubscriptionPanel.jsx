@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { updatePlan } from '../lib/firestoreService.js';
+import { DEFAULT_PLAN_IDS } from '../../server/paypalPlans.js';
+import { confirmSubscription, paymentsAvailable } from '../lib/subscription.js';
 
 const PAYPAL_CLIENT_ID   = import.meta.env.VITE_PAYPAL_CLIENT_ID       || 'AW7e40ng8NMKkgeoyI1ggMc2YmOVp3puedlkjB-90qSouRCO7OeVc72RaGqifQMLllFjL9AcFjDV4sTX';
-const PLAN_ID_MONTHLY    = import.meta.env.VITE_PAYPAL_PLAN_ID_MONTHLY  || 'P-3M279991U13357141NJBENDA';
-const PLAN_ID_ANNUAL     = import.meta.env.VITE_PAYPAL_PLAN_ID_ANNUAL   || 'P-2MY17037UE460483RNJBENDI';
+const PLAN_ID_MONTHLY    = import.meta.env.VITE_PAYPAL_PLAN_ID_MONTHLY  || DEFAULT_PLAN_IDS.monthly;
+const PLAN_ID_ANNUAL     = import.meta.env.VITE_PAYPAL_PLAN_ID_ANNUAL   || DEFAULT_PLAN_IDS.annual;
 
 const PRO_FEATURES = [
   { icon: '🚫', text: 'No ads — clean, distraction-free writing' },
@@ -36,11 +37,15 @@ export default function SubscriptionPanel({ open, onClose, user, currentPlan, to
   const [processing, setProcessing] = useState(false);
   const btnRef      = useRef(null);
   const btnMounted  = useRef({ monthly: false, annual: false });
-  const configured  = PAYPAL_CLIENT_ID !== 'YOUR_PAYPAL_CLIENT_ID';
+  const [available, setAvailable] = useState(true);
 
+  // Never take a payment the server couldn't turn into Pro
   useEffect(() => {
-    if (!open || !configured) return;
-    loadPayPalSDK(PAYPAL_CLIENT_ID, () => setSdkReady(true));
+    if (!open) return;
+    paymentsAvailable().then(ok => {
+      setAvailable(ok);
+      if (ok) loadPayPalSDK(PAYPAL_CLIENT_ID, () => setSdkReady(true));
+    });
   }, [open]);
 
   // Re-render PayPal button whenever billing cycle changes
@@ -56,18 +61,22 @@ export default function SubscriptionPanel({ open, onClose, user, currentPlan, to
       // Render as a minimal, borderless button — it sits behind our custom button (opacity 0.01)
       style: { shape: 'rect', color: 'black', layout: 'vertical', label: 'subscribe', height: 50 },
       createSubscription: (_data, actions) =>
-        actions.subscription.create({ plan_id: planId }),
+        actions.subscription.create({ plan_id: planId, custom_id: user.uid }),
       onApprove: async (data) => {
         setProcessing(true);
         try {
-          await updatePlan(user.uid, 'pro', data.subscriptionID, billing, Date.now());
-          onPlanUpdated('pro');
-          toast(`You're now on Olai Pro — thank you! 🎉`);
-          onClose();
+          const plan = await confirmSubscription(data.subscriptionID);
+          if (plan === 'pro') {
+            onPlanUpdated('pro');
+            toast(`You're now on Olai Pro — thank you! 🎉`);
+          } else {
+            toast('Payment received. PayPal is still confirming it, so reload in a few minutes to see Pro.', 'ok', 8000);
+          }
         } catch {
-          toast('Payment received but profile update failed — contact help@olainotes.com', 'warn');
+          toast("PayPal took your payment, but we couldn't confirm it yet. Reload in a few minutes. If you still don't see Pro, email help@olainotes.com. You don't need to pay again.", 'warn', 12000);
         } finally {
           setProcessing(false);
+          onClose(); // even after a failure, so nobody pays twice
         }
       },
       onError: (err) => {
@@ -186,9 +195,9 @@ export default function SubscriptionPanel({ open, onClose, user, currentPlan, to
                 <div style={{ height: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--accent)', borderRadius: 8, fontSize: 13, fontWeight: 600, color: '#fff', letterSpacing: '0.01em' }}>
                   Activating Pro…
                 </div>
-              ) : !configured ? (
+              ) : !available ? (
                 <div style={{ border: '1px dashed var(--border)', borderRadius: 6, padding: 16, textAlign: 'center' }}>
-                  <div style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>Payment not configured — set env vars on server</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>Upgrades aren't available right now. Please try again later.</div>
                 </div>
               ) : (
                 <div style={{ position: 'relative', borderRadius: 8, overflow: 'hidden' }}>

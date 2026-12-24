@@ -220,7 +220,8 @@ mark {
   font-size: 12px;
   padding: 7px 14px;
   border-radius: 5px;
-  white-space: nowrap;
+  width: max-content;
+  max-width: min(520px, calc(100vw - 32px));
   opacity: 0;
   transform: translateY(8px);
   transition: opacity var(--ease-toast), transform var(--ease-toast);

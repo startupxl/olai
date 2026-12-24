@@ -56,18 +56,24 @@ npm run build
 npm run preview
 ```
 
-### Deploy to Vercel
+### Deploy
 
-```bash
-npm install -g vercel
-vercel
-```
-
-### Deploy to Netlify
+Upgrades need the Node server, so a static host (Netlify, `serve dist`) isn't enough.
 
 ```bash
 npm run build
-# Drag the dist/ folder to netlify.com/drop
+npm start        # serves dist/ and the /api routes on $PORT (default 3000)
+```
+
+1. Set the server variables listed in `.env.example` on the host.
+2. Open `/api/health`. It should say `"payments": true`.
+3. Only then publish `firestore.rules` from the `olai-android` repo. Those rules stop browsers
+   from writing a user's plan, so publishing them first would break upgrades.
+
+### Test
+
+```bash
+npm test
 ```
 
 ---

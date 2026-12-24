@@ -14,7 +14,8 @@ import {
 import { useNotes }  from './hooks/useNotes.js';
 import { useToast }  from './hooks/useToast.js';
 import { onAuthChanged, signOut, completeMagicLinkSignIn } from './lib/firebaseAuth.js';
-import { getOrCreateProfile, trackReferralOnSignup, updatePlan } from './lib/firestoreService.js';
+import { getOrCreateProfile, trackReferralOnSignup } from './lib/firestoreService.js';
+import { confirmSubscription } from './lib/subscription.js';
 import { htmlToMarkdown, downloadFile } from './lib/store.js';
 import TemplateGallery from './components/TemplateGallery.jsx';
 import PrivacyPage   from './pages/PrivacyPage.jsx';
@@ -77,20 +78,10 @@ export default function App() {
               : (profile.plan || 'free');
           setUserPlan(effectivePlan);
 
-          // If plan appears cancelled, silently check PayPal — reactivate if still ACTIVE
+          // If the plan appears cancelled, ask the server to check PayPal in case it was restarted
           if (profile.planCancelled && profile.paypalSubscriptionId) {
-            fetch('/api/verify-subscription', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ subscriptionId: profile.paypalSubscriptionId }),
-            })
-              .then(r => r.json())
-              .then(async ({ active }) => {
-                if (active) {
-                  await updatePlan(u.uid, 'pro', profile.paypalSubscriptionId, profile.billingCycle, profile.planStartedAt);
-                  setUserPlan('pro');
-                }
-              })
+            confirmSubscription(profile.paypalSubscriptionId)
+              .then(plan => { if (plan) setUserPlan(plan); })
               .catch(() => {}); // silent — never blocks login
           }
         } catch {}
