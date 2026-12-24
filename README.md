@@ -37,7 +37,7 @@ A full-featured cloud notes app — Editorial Minimal design, built with React +
 ## Getting started
 
 ### Prerequisites
-- Node.js 18+
+- Node.js 22.12+
 - npm 9+
 
 ### Install & run

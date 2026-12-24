@@ -7,6 +7,8 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
+    // The CSP blocks data: fonts, so keep small icon fonts as files.
+    assetsInlineLimit: 0,
     rollupOptions: {
       output: {
         manualChunks: {
