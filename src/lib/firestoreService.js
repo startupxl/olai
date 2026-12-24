@@ -142,18 +142,18 @@ export async function seedDemoNotes(userId) {
   const now = Date.now();
   const demos = [
     {
-      title: 'Welcome to Olai Notes',
-      body: `# Welcome to Olai Notes ✦\n\nThe tool thinks less so you can write more. Here's everything you can do right now:\n\n## Core features\n- **Right-click** any note in the list for context actions\n- Type \`[[\` to create wikilinks between notes\n- Click the **link icon** in the toolbar to insert hyperlinks\n- Use **⌘K** to open the command palette\n\n## Keyboard shortcuts\n- **⌘N** — new note\n- **⌘K** — command palette\n- **⌘B / ⌘I** — bold / italic\n- **⌘\\** — toggle sidebar\n- **⌘D** — star / unstar`,
+      title: 'Welcome to Olai',
+      body: `# Welcome to Olai ✦\n\nThe tool thinks less so you can write more. Here's everything you can do right now:\n\n## Core features\n- **Right-click** any note in the list for context actions\n- Type \`[[\` to create wikilinks between notes\n- Click the **link icon** in the toolbar to insert hyperlinks\n- Use **⌘K** to open the command palette\n\n## Keyboard shortcuts\n- **⌘N** — new note\n- **⌘K** — command palette\n- **⌘B / ⌘I** — bold / italic\n- **⌘\\** — toggle sidebar\n- **⌘D** — star / unstar`,
       tags: ['welcome'], updatedAt: now, starred: true, spaceId: null, deleted: false,
     },
     {
       title: 'Knowledge graph & wikilinks',
-      body: `Olai Notes supports bidirectional links between notes. Type \`[[\` anywhere in the editor.\n\n## How it works\n- Type \`[[Note name]]\` to create a link\n- Click any wikilink to jump to that note\n- Open the graph icon in the header to see your full knowledge graph\n\nSee also [[Welcome to Olai Notes]].`,
+      body: `Olai supports bidirectional links between notes. Type \`[[\` anywhere in the editor.\n\n## How it works\n- Type \`[[Note name]]\` to create a link\n- Click any wikilink to jump to that note\n- Open the graph icon in the header to see your full knowledge graph\n\nSee also [[Welcome to Olai]].`,
       tags: ['features', 'graph'], updatedAt: now - 3_600_000, starred: false, spaceId: null, deleted: false,
     },
     {
       title: 'Research workflow',
-      body: `## Using Olai Notes for research\n\nOlai Notes is built for researchers, writers, and knowledge workers.\n\n- Use **Spaces** to organise by project\n- Use **Tags** for cross-cutting themes\n- Use **Wikilinks** to build your knowledge graph\n\nSee also [[Knowledge graph & wikilinks]].`,
+      body: `## Using Olai for research\n\nOlai is built for researchers, writers, and knowledge workers.\n\n- Use **Spaces** to organise by project\n- Use **Tags** for cross-cutting themes\n- Use **Wikilinks** to build your knowledge graph\n\nSee also [[Knowledge graph & wikilinks]].`,
       tags: ['research', 'workflow'], updatedAt: now - 86_400_000, starred: true, spaceId: null, deleted: false,
     },
   ];

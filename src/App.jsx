@@ -271,7 +271,6 @@ export default function App() {
           activeNoteId={activeNoteId}
           onOpenNote={handleOpenNote}
           onOpenSpaceManager={() => {/* handled in sidebar */}}
-          isPro={userPlan === 'pro'}
         />
 
         <NoteList
@@ -290,7 +289,6 @@ export default function App() {
           onMoveToSpace={moveToSpace}
           onToggleSidebar={() => setSidebarCollapsed(v => !v)}
           onSearch={q => { setSearchQuery(q); setFilter('all'); }}
-          isPro={userPlan === 'pro'}
         />
 
         <Editor

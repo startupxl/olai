@@ -1,4 +1,4 @@
-# Olai Notes
+# Olai
 
 > *The tool thinks less so you can write more.*
 

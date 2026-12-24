@@ -20,8 +20,8 @@ export default function Header({
         aria-label="Go to home"
         data-tip="Home"
       >
-        <img src="/logo.svg" alt="Olai Notes" className="app-logo-mark" />
-        <span>Olai Notes</span>
+        <img src="/logo.svg" alt="Olai" className="app-logo-mark" />
+        <span>Olai</span>
       </button>
 
       <div className="hdr-right">

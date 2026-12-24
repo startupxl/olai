@@ -1,13 +1,13 @@
 // ═══════════════════════════════════════
-// Olai Notes — App Store (state + logic)
+// Olai — App Store (state + logic)
 // ═══════════════════════════════════════
 
 // ── Initial demo notes ──
 export const INITIAL_NOTES = [
   {
     id: 1,
-    title: 'Welcome to Olai Notes',
-    html: `<h1>Welcome to Olai Notes ✦</h1>
+    title: 'Welcome to Olai',
+    html: `<h1>Welcome to Olai ✦</h1>
 <p>The tool thinks less so you can write more. Here's everything you can do right now:</p>
 <h2>Core features</h2>
 <ul>
@@ -34,7 +34,7 @@ export const INITIAL_NOTES = [
   {
     id: 2,
     title: 'Knowledge graph & wikilinks',
-    html: `<p>Olai Notes supports bidirectional links between notes. Type <code>[[</code> anywhere in the editor and an autocomplete picker appears.</p>
+    html: `<p>Olai supports bidirectional links between notes. Type <code>[[</code> anywhere in the editor and an autocomplete picker appears.</p>
 <h2>How it works</h2>
 <ul>
   <li>Type <code>[[note name]]</code> to create a link</li>
@@ -51,8 +51,8 @@ export const INITIAL_NOTES = [
   {
     id: 3,
     title: 'Research workflow',
-    html: `<h2>Using Olai Notes for research</h2>
-<p>Olai Notes is built for researchers, writers, and knowledge workers who think in connections, not folders.</p>
+    html: `<h2>Using Olai for research</h2>
+<p>Olai is built for researchers, writers, and knowledge workers who think in connections, not folders.</p>
 <ul>
   <li>Use <strong>Spaces</strong> to organise by project</li>
   <li>Use <strong>Tags</strong> for cross-cutting themes</li>
@@ -84,7 +84,7 @@ export const INITIAL_NOTES = [
   {
     id: 5,
     title: 'Personal journal',
-    html: `<p>A private note in the Personal space. Olai Notes supports End-to-end encryption via the 🔓 badge in the header — encrypt notes before they leave your device.</p>`,
+    html: `<p>A private note in the Personal space. Olai supports End-to-end encryption via the 🔓 badge in the header — encrypt notes before they leave your device.</p>`,
     tags: ['personal'],
     date: new Date(Date.now() - 259_200_000),
     starred: false,

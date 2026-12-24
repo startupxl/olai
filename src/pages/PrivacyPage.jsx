@@ -18,12 +18,12 @@ export default function PrivacyPage() {
   return (
     <div style={s.root}>
       <div style={s.inner}>
-        <a href="/" style={s.back}>← Back to Olai Notes</a>
-        <div style={s.logo}>Olai Notes</div>
+        <a href="/" style={s.back}>← Back to Olai</a>
+        <div style={s.logo}>Olai</div>
         <h1 style={s.h1}>Privacy Policy</h1>
         <p style={s.date}>Last updated: 29 June 2026</p>
 
-        <p style={s.p}>Olai Notes ("we", "us", "our") is committed to protecting your privacy. This policy explains what data we collect, how we use it, and your rights.</p>
+        <p style={s.p}>Olai ("we", "us", "our") is committed to protecting your privacy. This policy explains what data we collect, how we use it, and your rights.</p>
 
         <h2 style={s.h2}>1. What we collect</h2>
         <ul style={s.ul}>
@@ -35,7 +35,7 @@ export default function PrivacyPage() {
 
         <h2 style={s.h2}>2. How we use your data</h2>
         <ul style={s.ul}>
-          <li>To provide, maintain, and improve the Olai Notes service.</li>
+          <li>To provide, maintain, and improve the Olai service.</li>
           <li>To authenticate you and sync your notes across devices.</li>
           <li>To send essential service emails (password reset, security alerts).</li>
           <li>We do <strong>not</strong> sell your data to third parties.</li>
@@ -78,7 +78,7 @@ export default function PrivacyPage() {
         <p style={s.p}>Questions about this policy? Email <a href="mailto:help@olainotes.com" style={{ color: 'var(--accent)' }}>help@olainotes.com</a>.</p>
 
         <hr style={s.hr} />
-        <p style={s.footer}>© {new Date().getFullYear()} Olai Notes · <a href="/terms" style={{ color: 'inherit' }}>Terms of Service</a></p>
+        <p style={s.footer}>© {new Date().getFullYear()} Olai · <a href="/terms" style={{ color: 'inherit' }}>Terms of Service</a></p>
       </div>
     </div>
   );
